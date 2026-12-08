@@ -5,6 +5,7 @@
 <script>
 (function () {
   var N = 16, b64 = '', i = 0;
+  var TAG = '<scr' + 'ipt type="module">', CLOSE = '</scr' + 'ipt>';
   function msg(t) { document.body.innerHTML = '<div style="font:16px/1.6 Georgia,serif;color:#5b2033;text-align:center;padding:22vh 8vw">' + t + '</div>'; }
   function next() {
     if (i >= N) { render(); return; }
@@ -19,7 +20,19 @@
     for (var k = 0; k < bin.length; k++) bytes[k] = bin.charCodeAt(k);
     var html = new TextDecoder('utf-8').decode(bytes);
     if (html.slice(0, 40).toLowerCase().indexOf('<!doctype') !== 0) { msg('The invitation is being updated. Please refresh in a moment.'); return; }
+    var js = '', at = html.indexOf(TAG);
+    if (at > -1) {
+      var end = html.indexOf(CLOSE, at);
+      if (end > -1) { js = html.slice(at + TAG.length, end); html = html.slice(0, at) + html.slice(end + CLOSE.length); }
+    }
     document.open(); document.write(html); document.close();
+    if (js) {
+      var blob = new Blob([js], { type: 'text/javascript' });
+      var s = document.createElement('script');
+      s.type = 'module';
+      s.src = URL.createObjectURL(blob);
+      document.body.appendChild(s);
+    }
   }
   next();
 })();
