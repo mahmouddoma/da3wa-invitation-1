@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Layla &amp; Karim</title>
+<style>html,body{margin:0;height:100%;background:#150509}#l{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:15px/1.6 Georgia,serif;letter-spacing:.14em;text-transform:uppercase;color:#c9a46b}</style>
+</head>
+<body style="margin:0;background:#150509">
+<div id="l">Loading the invitation</div>
+<script>
+(function () {
+  var N = 14, i, reqs = [];
+  var TAG = '<scr' + 'ipt type="module">', CLOSE = '</scr' + 'ipt>';
+  function msg(t) { document.body.innerHTML = '<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:15px/1.6 Georgia,serif;letter-spacing:.1em;color:#f3e2d4;text-align:center;padding:0 8vw">' + t + '</div>'; }
+  function render(b64) {
+    var bin = atob(b64), bytes = new Uint8Array(bin.length), k;
+    for (k = 0; k < bin.length; k++) bytes[k] = bin.charCodeAt(k);
+    var html = new TextDecoder('utf-8').decode(bytes);
+    if (html.slice(0, 40).toLowerCase().indexOf('<!doctype') !== 0) { msg('The invitation is being updated. Please refresh in a moment.'); return; }
+    var js = '', at = html.indexOf(TAG);
+    if (at > -1) {
+      var end = html.indexOf(CLOSE, at);
+      if (end > -1) { js = html.slice(at + TAG.length, end); html = html.slice(0, at) + html.slice(end + CLOSE.length); }
+    }
+    document.open(); document.write(html); document.close();
+    if (js) {
+      var s = document.createElement('script');
+      s.type = 'module';
+      s.src = URL.createObjectURL(new Blob([js], { type: 'text/javascript' }));
+      document.body.appendChild(s);
+    }
+  }
+  for (i = 0; i < N; i++) {
+    reqs.push(fetch('p' + i + '.txt', { cache: 'force-cache' }).then(function (r) {
+      if (!r.ok) throw new Error('chunk');
+      return r.text();
+    }));
+  }
+  Promise.all(reqs).then(function (parts) {
+    render(parts.join('').replace(/\s+/g, ''));
+  }).catch(function () { msg('The invitation is being updated. Please refresh in a moment.'); });
+})();
+</script>
+</body>
+</html>
