@@ -1,23 +1,18 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Layla &amp; Karim</title></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Layla &amp; Karim</title>
+<style>html,body{margin:0;height:100%;background:#fbf1ec}#l{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:15px/1.6 Georgia,serif;letter-spacing:.14em;text-transform:uppercase;color:#8a6733}</style>
+</head>
 <body style="margin:0;background:#fbf1ec">
+<div id="l">Loading the invitation</div>
 <script>
 (function () {
-  var N = 16, b64 = '', i = 0;
+  var N = 16, i, reqs = [];
   var TAG = '<scr' + 'ipt type="module">', CLOSE = '</scr' + 'ipt>';
-  function msg(t) { document.body.innerHTML = '<div style="font:16px/1.6 Georgia,serif;color:#5b2033;text-align:center;padding:22vh 8vw">' + t + '</div>'; }
-  function next() {
-    if (i >= N) { render(); return; }
-    fetch('c' + i + '.txt', { cache: 'no-store' }).then(function (r) {
-      if (!r.ok) throw new Error('c' + i);
-      return r.text();
-    }).then(function (t) { b64 += t.replace(/\s+/g, ''); i++; next(); })
-      .catch(function () { msg('The invitation is being updated. Please refresh in a moment.'); });
-  }
-  function render() {
-    var bin = atob(b64), bytes = new Uint8Array(bin.length);
-    for (var k = 0; k < bin.length; k++) bytes[k] = bin.charCodeAt(k);
+  function msg(t) { document.body.innerHTML = '<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:15px/1.6 Georgia,serif;letter-spacing:.1em;color:#5b2033;text-align:center;padding:0 8vw">' + t + '</div>'; }
+  function render(b64) {
+    var bin = atob(b64), bytes = new Uint8Array(bin.length), k;
+    for (k = 0; k < bin.length; k++) bytes[k] = bin.charCodeAt(k);
     var html = new TextDecoder('utf-8').decode(bytes);
     if (html.slice(0, 40).toLowerCase().indexOf('<!doctype') !== 0) { msg('The invitation is being updated. Please refresh in a moment.'); return; }
     var js = '', at = html.indexOf(TAG);
@@ -27,14 +22,21 @@
     }
     document.open(); document.write(html); document.close();
     if (js) {
-      var blob = new Blob([js], { type: 'text/javascript' });
       var s = document.createElement('script');
       s.type = 'module';
-      s.src = URL.createObjectURL(blob);
+      s.src = URL.createObjectURL(new Blob([js], { type: 'text/javascript' }));
       document.body.appendChild(s);
     }
   }
-  next();
+  for (i = 0; i < N; i++) {
+    reqs.push(fetch('c' + i + '.txt', { cache: 'force-cache' }).then(function (r) {
+      if (!r.ok) throw new Error('chunk');
+      return r.text();
+    }));
+  }
+  Promise.all(reqs).then(function (parts) {
+    render(parts.join('').replace(/\s+/g, ''));
+  }).catch(function () { msg('The invitation is being updated. Please refresh in a moment.'); });
 })();
 </script>
 </body>
