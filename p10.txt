@@ -58,7 +58,7 @@ HZKSxtZQDmNmCEbd7ITYNW/UvB0m4tYIvcRnFkNBsqYWFsD5hksg0cr1NbFBSVTzBBtrdPHBFP5PdwKy
   </section>
 </main>
 
-<button type="button" class="replay" id="replay" aria-label="Replay the opening">
+<button type="button" class="replay" id="replay" hidden aria-label="Replay the opening">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4.5h-4.5"/></svg>
 </button>
 
@@ -76,7 +76,7 @@ HZKSxtZQDmNmCEbd7ITYNW/UvB0m4tYIvcRnFkNBsqYWFsD5hksg0cr1NbFBSVTzBBtrdPHBFP5PdwKy
   var body = document.body;
   var reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false;
   var opened = false, busy = false;
-  if (demoMode) { replayBtn.classList.add('demo-mode'); setTimeout(open, 250); }
+  if (demoMode) { replayBtn.hidden = false; setTimeout(open, 250); }
 
   function lock() { body.classList.add('is-locked'); page.setAttribute('inert', ''); }
   function unlock() { body.classList.remove('is-locked'); page.removeAttribute('inert'); }
