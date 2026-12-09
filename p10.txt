@@ -69,11 +69,14 @@ HZKSxtZQDmNmCEbd7ITYNW/UvB0m4tYIvcRnFkNBsqYWFsD5hksg0cr1NbFBSVTzBBtrdPHBFP5PdwKy
 (function () {
   'use strict';
 
+  var demoMode = new URLSearchParams(window.location.search).has('demo');
+
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var env = $('#env'), seal = $('#envSeal'), replayBtn = $('#replay'), page = $('#page');
   var body = document.body;
   var reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false;
   var opened = false, busy = false;
+  if (demoMode) { replayBtn.classList.add('demo-mode'); setTimeout(open, 250); }
 
   function lock() { body.classList.add('is-locked'); page.setAttribute('inert', ''); }
   function unlock() { body.classList.remove('is-locked'); page.removeAttribute('inert'); }
