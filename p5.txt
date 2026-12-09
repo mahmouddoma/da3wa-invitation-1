@@ -91,7 +91,7 @@
 .replay{
   position:fixed;left:clamp(.85rem,3.5vw,1.35rem);bottom:clamp(.85rem,3.5vw,1.35rem);
   z-index:30;width:38px;height:38px;border-radius:50%;
-  display:grid;place-items:center;
+  display:none;place-items:center;
   background:rgba(251,241,236,.72);
   border:1px solid rgba(138,103,51,.38);
   box-shadow:0 4px 14px -8px rgba(58,33,40,.55);
@@ -99,6 +99,7 @@
   opacity:0;pointer-events:none;transform:translateY(6px);
   transition:opacity .5s var(--ease),transform .5s var(--ease),background-color .24s var(--ease)
 }
+.replay.demo-mode{display:grid}
 .replay.is-on{opacity:1;pointer-events:auto;transform:none}
 .replay:hover,.replay:focus-visible{background:rgba(251,241,236,.95)}
 .replay svg{width:15px;height:15px;display:block}
